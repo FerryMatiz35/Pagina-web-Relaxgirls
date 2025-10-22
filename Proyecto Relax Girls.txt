@@ -1,0 +1,717 @@
+URL: https://script.google.com/macros/s/AKfycbw2q8uxBQeqXIACSeSXOM28eQphL3Nmo34p89s0yRlqokf3srx8w8o40Pt07WBuwTom6g/exec
+
+
+CODIGO GS
+
+// Carga la página inicial
+function doGet(e) {
+  const page = "inicio"; // página inicial al abrir
+  const template = HtmlService.createTemplateFromFile("index");
+  template.page = page;
+  return template.evaluate()
+                 .setTitle("Proyecto Femmpaty")
+                 .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// Permite incluir archivos HTML
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+// Guardar datos del formulario desde google.script.run
+function saveContact(data) {
+  try {
+    const sheet = SpreadsheetApp.openById("1ivshflI9nu0KOhNg2UKyTAZO86XFsizJ8iwMcNB3LNI")
+                                .getSheetByName("Contactos");
+    sheet.appendRow([new Date(), data.nombre, data.email, data.mensaje]);
+    return { status: "OK", message: "✅ Formulario enviado correctamente" };
+  } catch (error) {
+    return { status: "ERROR", message: "❌ Error al guardar datos" };
+  }
+}
+
+********************************************************************************************************************************************************
+
+INDEX HTML
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 0; 
+      padding: 0; 
+      background-color: #ffc0cb; /* Fondo rosado */
+    }
+
+    h1, h2, h3 {
+    color: #FF1493; /* Magenta vibrante */
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+
+    nav.navbar { 
+      position: sticky; 
+      top: 0; 
+      background-color: #C71585; 
+      padding: 10px 20px; 
+      z-index: 1000; 
+    }
+
+    nav.navbar ul { 
+      list-style: none; 
+      margin: 0; 
+      padding: 0; 
+      display: flex; 
+      gap: 15px; 
+    }
+
+    nav.navbar li a { 
+      text-decoration: none; 
+      color: white; 
+      font-weight: bold; 
+      cursor: pointer; 
+    }
+
+    nav.navbar li a:hover { 
+      text-decoration: underline; 
+    }
+
+    section { padding: 50px; }
+
+    footer { 
+      background: #FFFFFF; 
+      color: black; 
+      text-align: center; 
+      padding: 15px; 
+    }
+
+    @media (max-width: 600px) {
+      nav.navbar ul { 
+        flex-direction: column; 
+        gap: 10px; 
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <ul>
+    <li><a onclick="loadPage('inicio')">Inicio</a></li>
+    <li><a onclick="loadPage('portafolio')">Portafolio</a></li>
+    <li><a onclick="loadPage('nosotros')">Nosotros</a></li>
+    <li><a onclick="loadPage('contacto')">Contacto</a></li>
+    <li><a onclick="loadPage('ubicacion')">Ubicacion</a></li>
+  </ul>
+</nav>
+
+<section id="content">
+  <?!= include(page) ?>
+</section>
+
+<footer>
+  <div>
+  <h3>
+    © Proyecto Femmpanty
+    <img src="https://i.ibb.co/wr4JxQVq/logo.jpg" width="50" height="50">  
+  </h3>    
+</div>
+  
+
+</footer>
+
+<script>
+  function loadPage(page) {
+    google.script.run
+      .withSuccessHandler(function(html) {
+        document.getElementById('content').innerHTML = html;
+        initContactForm();
+      })
+      .include(page);
+  }
+
+  function initContactForm() {
+    const form = document.getElementById("contact-form");
+    if (!form) return;
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const data = {
+        nombre: this.nombre.value,
+        email: this.email.value,
+        mensaje: this.mensaje.value
+      };
+      google.script.run
+        .withSuccessHandler(function(result) {
+          document.getElementById("form-msg").textContent = result.message;
+          if (result.status === "OK") form.reset();
+        })
+        .saveContact(data);
+    });
+  }
+</script>
+
+</body>
+</html>
+
+***************************************************************************************************************************************************************
+
+INICIO
+
+<h1>INICIO</h1>
+
+<h2>Bienvenidos a la Familia FEMMPANTY</h2>
+
+<p>RelaxGirls es un emprendimiento creado por estudiantes colombianas con el objetivo de innovar en la salud y el 
+  bienestar femenino. El producto estrella, el panty absorbente con almohadilla térmica incorporada, combina comodidad y 
+  tecnología textil para ofrecer alivio y confianza durante el ciclo menstrual. Creemos en la innovación responsable, en
+  el trabajo colaborativo y en crear soluciones practicas para mejorar la calidad de vida de las mujeres. Cada diseño buscamos unir funcionalidad, calidad y sostenibilidad
+</p>
+
+<h2>Misión</h2>
+
+<p>Ser reconocidos como lideres en innovación y desarrollo de productos que promuevan el bienestar menstrual y la salud integral de las mujeres, ofreciendo soluciones sostenibles que superen sus expectativas mediante la calidad, compromiso y empatía.</p>
+
+<h2>Visión</h2>
+
+<p>La empresa busca ser líder en productos innovadores dedicados al cuidado y bienestar de las mujeres, sobre todo en el ámbito menstrual. Su propósito es satisfacer necesidades y expectativas mediante calidad y dedicación.</p>
+
+*****************************************************************************************************************************************************************
+
+PORTAFOLIO
+
+<h1>Portafolio</h1>
+
+<div class="portfolio-container">
+
+  <div class="card">
+    <img src="https://i.ibb.co/q3SsTyZH/blue.jpg" width="300" height="200">
+    
+    <p>Precio por unidad $100.000
+       Docena $80.000
+
+      Panty (tela): Poliéster 
+      Almohadilla térmica (tela): Malta
+      Panty Talla Única
+      Color: azul
+
+      Tamaño de la almohadilla
+      Ancho: 9cm 
+      Largo: 14cm
+    </p>
+  </div>
+
+  <div class="card">
+    <img src="https://i.ibb.co/zwg41F8/black.jpg" width="300" height="200">
+    
+    <p>Precio por unidad $100.000
+       Docena $80.000
+
+      Panty (tela): Poliéster 
+      Almohadilla térmica (tela): Malta
+      Panty Talla Única
+      Color: azul
+
+      Tamaño de la almohadilla
+      Ancho: 9cm 
+      Largo: 14cm
+    </p>
+  </div>
+
+  <div class="card">
+    <img src="https://i.ibb.co/Myq08rMh/red.jpg" width="300" height="200">
+    
+    <p>Precio por unidad $100.000
+       Docena $80.000
+
+      Panty (tela): Poliéster 
+      Almohadilla térmica (tela): Malta
+      Panty Talla Única
+      Color: azul
+
+      Tamaño de la almohadilla
+      Ancho: 9cm 
+      Largo: 14cm
+    </p>
+  </div>
+
+  <div class="card">
+    <img src="https://i.ibb.co/Myq08rMh/red.jpg" width="300" height="200">
+    
+    <p>Precio por unidad $100.000
+       Docena $80.000
+
+      Panty (tela): Poliéster 
+      Almohadilla térmica (tela): Malta
+      Panty Talla Única
+      Color: azul
+
+      Tamaño de la almohadilla
+      Ancho: 9cm 
+      Largo: 14cm
+    </p>
+  </div>
+
+  <div class="card">
+    <img src="https://i.ibb.co/Z6gYm7jY/white.jpg" width="300" height="200">
+    
+    <p>Precio por unidad $100.000
+       Docena $80.000
+
+      Panty (tela): Poliéster 
+      Almohadilla térmica (tela): Malta
+      Panty Talla Única
+      Color: azul
+
+      Tamaño de la almohadilla
+      Ancho: 9cm 
+      Largo: 14cm
+    </p>
+  </div>
+
+  <div class="card">
+    <img src="https://i.ibb.co/PsFV7Q2x/wine.jpg" width="300" height="200">
+    
+    <p>Precio por unidad $100.000
+       Docena $80.000
+
+      Panty (tela): Poliéster 
+      Almohadilla térmica (tela): Malta
+      Panty Talla Única
+      Color: azul
+
+      Tamaño de la almohadilla
+      Ancho: 9cm 
+      Largo: 14cm
+    </p>
+  </div>
+
+</div>
+
+<h1>Metodos de pago</h1>
+
+<div class="portfolio-container">
+
+  <div class="card">
+    <img src="https://i.ibb.co/QvvGGvwn/logo-Nequi-by-Bancolombia.png" width="100" height="100">
+  </div>  
+
+  <div class="card">
+    <img src="https://i.ibb.co/qFJ15bR4/daviplata.jpg" width="100" height="100">
+  </div> 
+
+</div>
+
+<h2>Aviso</h2>
+
+<p>
+  Al momento de realizar su compra, por favor comuníquese a nuestro WhatsApp y envíe el comprobante de pago junto con el mensaje COMPRA - [su nombre completo].De esta forma podremos brindarle una atención mas personalizada y una mejor asesoría sobre su pedido.
+</p>
+
+
+<style>
+
+.portfolio-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  width: 300px;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  text-align: center;
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+}
+
+.card h3 {
+  margin: 15px 0 10px 0;
+}
+
+.card p {
+  padding: 0 15px 15px 15px;
+  font-size: 14px;
+  color: #555;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 768px) {
+  .portfolio-container { flex-direction: column; align-items: center; }
+}
+</style>
+
+****************************************************************************************************************************************************************
+
+NOSOTROS
+
+<h1>Nosotros</h1>
+
+<p>
+  Nuestra propuesta combina dos ideas innovadoras: la ropa interior absorbente y las almohadillas térmicas, en un solo 
+  producto practico y discreto.
+
+  Con ello buscamos ofrecer una solución integral que reduzca molestias, facilite la rutina diaria y brinde confianza a nuestras usuarias.
+
+  Somos un equipo de estudiantes comprometidos con la innovación social y el emprendimiento responsable, enfocados en crear productos útiles, sostenibles y accesibles que mejoran la calidad de vida de las mujeres.
+</p>
+
+<h2>!Conoce al equipo de Femmpanty!</h2>
+
+<div class="nosotros-container">
+
+  <div class="team-card">
+    <img src="https://i.ibb.co/vxRfPnVj/Gerente2.jpg" width="100" height="100">
+    <p>Dayana Osorio</p>
+    <p>Gerente General</p>
+  </div>
+
+  <div class="team-card">
+    <img src="https://i.ibb.co/TDbgmsnS/Valentina1.jpg" width="200" height="200">
+    <p>Valentina Bohórquez</p>
+    <p>Gerente Marketing</p>
+  </div>
+
+</div>
+
+<!-- Hipervínculo a Instagram -->
+<h2>¡Conoce mas sobre femmpanty en instagram!</h2>
+<p style="text-align:center; margin-top:20px;">
+  <a href="https://www.instagram.com/femmpanty/" target="_blank" style="text-decoration:none; color:#E75480;">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" 
+         alt="Instagram Femmpanty" width="24" height="24" 
+         style="vertical-align:middle; margin-right:8px;">
+    @femmpanty
+  </a>
+</p>
+
+
+<style>
+.nosotros-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.team-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  width: 220px;
+  text-align: center;
+  padding-bottom: 20px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.team-card img {
+  width: 100%;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  height: auto;
+}
+
+.team-card h3 {
+  margin: 15px 0 5px 0;
+}
+
+.team-card p {
+  color: #555;
+  font-size: 14px;
+}
+
+.team-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 768px) {
+  .team-container { flex-direction: column; align-items: center; }
+}
+</style>
+
+***********************************************************************************************************************************************************
+
+CONTACTO
+
+<h2>Contacto</h2>
+<form id="contact-form">
+  <label for="nombre">Nombre:</label><br>
+  <input type="text" id="nombre" name="nombre" required><br><br>
+
+  <label for="email">Correo:</label><br>
+  <input type="email" id="email" name="email" required><br><br>
+
+  <label for="mensaje">Mensaje:</label><br>
+  <textarea id="mensaje" name="mensaje" required></textarea><br><br>
+
+  <button type="submit">Enviar</button>
+</form>
+
+<p id="form-msg"></p>
+
+<div class="contacto-container">
+
+  <h2>Para una atención mas rápida, comunícate con el equipo FEMMPANTY a nuestros WhatsApp</h2>
+
+  <div class="card">
+    <img src="https://i.ibb.co/qLbLzB6s/QR1.jpg" width="50" height="50">
+    <p>Asesoria</p>
+  </div>  
+
+  <div class="card">
+    <img src="https://i.ibb.co/TqJp19r2/QR2.jpg" width="50" height="50">
+    <p>Ventas</p>
+  </div> 
+
+</div>
+
+<script>
+document.getElementById("contact-form").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const data = {
+    nombre: this.nombre.value,
+    email: this.email.value,
+    mensaje: this.mensaje.value
+  };
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      document.getElementById("form-msg").textContent = result.message;
+      if (result.status === "OK") {
+        document.getElementById("contact-form").reset();
+      }
+    })
+    .saveContact(data);
+});
+</script>
+
+<style>
+
+.contacto-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  width: 300px;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  text-align: center;
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+}
+
+.card h3 {
+  margin: 15px 0 10px 0;
+}
+
+.card p {
+  padding: 0 15px 15px 15px;
+  font-size: 14px;
+  color: #555;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 768px) {
+  .portfolio-container { flex-direction: column; align-items: center; }
+}
+</style>
+
+***********************************************************************************************************************************************************
+STYLES
+
+<!-- styles.html (incluir como archivo separado) -->
+<style>
+:root{
+  --primary: #0b63ce; /* azul */
+  --accent: #ff8a00;  /* naranja */
+  --bg: #f5f7fb;
+  --muted: #6b7280;
+  --card-bg: #ffffff;
+  --radius: 12px;
+}
+*{box-sizing:border-box}
+body{font-family:Inter, Roboto, Arial, sans-serif;margin:0;background:var(--bg);color:#111}
+.container{max-width:1100px;margin:0 auto;padding:1rem}
+.navbar{position:sticky;top:0;background:var(--card-bg);box-shadow:0 2px 8px rgba(0,0,0,0.06);z-index:50}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 1rem}
+.brand{font-weight:700;color:var(--primary);text-decoration:none}
+.nav-links{list-style:none;display:flex;gap:1rem;margin:0;padding:0}
+.nav-links a{display:block;padding:0.5rem 0.75rem;border-radius:8px;text-decoration:none;color:#111}
+.nav-links a:hover{background:rgba(11,99,206,0.08)}
+.nav-toggle{display:none;background:none;border:0;font-size:1.25rem}
+
+.section{padding:3rem 0}
+.section-alt{background:linear-gradient(180deg, rgba(11,99,206,0.03), transparent)}
+h1,h2{color:var(--primary)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+.card{background:var(--card-bg);padding:1rem;border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+.team{list-style:none;padding:0;display:flex;gap:1.5rem}
+.team li{background:var(--card-bg);padding:1rem;border-radius:10px;flex:1}
+
+form{display:flex;flex-direction:column;gap:0.5rem;max-width:600px}
+input,textarea{padding:0.75rem;border-radius:8px;border:1px solid #e6e9ee}
+.btn{background:var(--primary);color:white;border:0;padding:0.6rem 1rem;border-radius:10px;cursor:pointer}
+.btn-ghost{background:transparent;border:1px solid #d1d5db;color:var(--muted)}
+.form-actions{display:flex;gap:0.5rem;margin-top:0.5rem}
+.footer{padding:1rem 0;background:#fff;border-top:1px solid #eef2f6}
+
+/* Responsive */
+@media (max-width:900px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .team{flex-direction:column}
+}
+@media (max-width:640px){
+  .nav-links{display:none;flex-direction:column;width:100%}
+  .nav-toggle{display:block}
+  .cards{grid-template-columns:1fr}
+}
+</style>
+
+**************************************************************************************************************************************************************
+
+SCRIPTS
+
+<!-- scripts.html -->
+<script>
+// Toggle menú en móvil
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+if (navToggle) navToggle.addEventListener('click', ()=>{
+  navLinks.style.display = navLinks.style.display === 'block' ? 'none' : 'block';
+});
+
+// Manejo del formulario
+function handleContactSubmit(e){
+  e.preventDefault();
+  const form = document.getElementById('contactForm');
+  const data = {
+    nombre: form.nombre.value.trim(),
+    email: form.email.value.trim(),
+    mensaje: form.mensaje.value.trim()
+  };
+  const resultDiv = document.getElementById('formResult');
+  resultDiv.textContent = 'Enviando...';
+
+  google.script.run.withSuccessHandler(function(resp){
+    if (resp && resp.status === 'ok'){
+      resultDiv.textContent = '¡Mensaje enviado! Gracias.';
+      form.reset();
+    } else {
+      resultDiv.textContent = 'Error enviando: ' + (resp && resp.message ? resp.message : 'Error desconocido');
+    }
+  }).saveContact(data);
+}
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', function(ev){
+    ev.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
+
+    // Cerrar menú en móvil
+    if (window.innerWidth < 640){
+      document.getElementById('navLinks').style.display = 'none';
+    }
+  });
+});
+
+// 🔹 Cargar páginas dinámicamente
+function loadPage(page) {
+  google.script.run
+    .withSuccessHandler(function(html) {
+      document.getElementById('content').innerHTML = html;
+    })
+    .include(page);
+}
+</script>
+
+**************************************************************************************************************************************************************
+
+UBICACION
+
+<h1>Planos</h1>
+
+<div class="ubicacion-container" style="display: flex; flex-direction: column; align-items: center;">
+
+  <div class="team-card" style="margin: 10px; text-align: center;">
+    <p><strong>Oficinas</strong></p>
+    <p>2° piso</p>
+    <img src="https://i.ibb.co/6RVv8bQw/plano-segundo-piso.jpg" width="300" height="300" alt="Plano segundo piso">
+  </div>
+
+  <div class="team-card" style="margin: 10px; text-align: center;">
+    <p><strong>Punto de venta</strong></p>
+    <p>1° piso</p>
+    <img src="https://i.ibb.co/v8dyC0q/plano-primer-piso.jpg" width="300" height="300" alt="Plano primer piso">
+  </div>
+
+</div>
+
+<h1>Ubicación</h1>
+
+<div style="text-align: center; margin-bottom: 20px;">
+  <p style="font-size: 16px; color: #333; line-height: 1.6;">
+    📍 <strong>Femmpanty</strong> se encuentra ubicada en el 
+    <strong>lote número 18</strong> en la 
+    <strong>calle 71B sur #14A-95</strong> (dirección catastral), 
+    localidad <strong>Usme</strong>, barrio <strong>La Fortaleza</strong>, 
+    en la ciudad de <strong>Bogotá</strong>.
+  </p>
+  <p style="font-size: 16px; color: #333; line-height: 1.6;">
+    La empresa colinda al norte con el barrio <strong>La Aurora</strong> y al sur con el barrio <strong>Santa Librada</strong>.<br>
+    Cuenta con un espacio de <strong>6 metros de ancho</strong> por <strong>12 metros de largo</strong>.
+  </p>
+
+  <!-- Hipervínculo por si prefieren abrirlo en Google Maps -->
+  <p>
+    <a href="https://maps.app.goo.gl/BF83wPC4gTA5fpzA8" 
+       target="_blank" 
+       style="color: #C71585; font-weight: bold; text-decoration: none;">
+       📍 Ver en Google Maps
+    </a>
+  </p>
+</div>
+
+<!-- Mapa incrustado -->
+<div style="display: flex; justify-content: center;">
+  <iframe 
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3976.9070171987273!2d-74.107!3d4.519!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f9e815b4ddf1b%3A0x8a5c6e0459bba6ce!2sCalle%2071B%20Sur%20%2314a-95%2C%20Bogot%C3%A1!5e0!3m2!1ses-419!2sco!4v1697048487453!5m2!1ses-419!2sco" 
+    width="100%" 
+    height="400" 
+    style="border:0; border-radius: 10px;" 
+    allowfullscreen="" 
+    loading="lazy">
+  </iframe>
+</div>
+
